@@ -1,0 +1,90 @@
+@baseUrl = http://localhost:5196
+# Email và Pass dùng chung để test cho lẹ
+@testEmail = akithebuilder@gmail.com
+@testPass = MatKhauSieuKho123!
+
+### ==========================================================
+### GIAI ĐOẠN 1: KIẾP DÂN ĐEN (MEMBER)
+### ==========================================================
+
+### 1. Đăng ký qua cửa sau (Tự động nhận thẻ MEMBER)
+POST {{baseUrl}}/api/auth/register-member
+Content-Type: application/json
+
+{
+    "Email": "{{testEmail}}",
+    "Password": "{{testPass}}"
+}
+
+### 2. Đăng nhập (Xài API gốc của Microsoft)
+# @name loginDanDen
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "{{testEmail}}",
+    "password": "{{testPass}}"
+}
+
+### Hứng cái vé (Lưu ý: Microsoft nó nhả ra chữ 'accessToken' chứ đéo phải 'token' như nọ mình code tay)
+@tokenDanDen = {{loginDanDen.response.body.accessToken}}
+
+### 3. Test cửa lấy danh sách (Chỉ cần có vé là vào được)
+# -> Chạy thử sẽ ra 200 OK (Ra list đồ ăn)
+GET {{baseUrl}}/api/ingredient
+Authorization: Bearer {{tokenDanDen}}
+
+### 4. Test cửa VIP: Xóa đồ ăn (Chỉ Admin mới được xoá)
+# -> Chạy thử sẽ ăn ngay cái lỗi 403 Forbidden đỏ chót (Vào được chung cư nhưng bảo vệ đéo cho xoá)
+DELETE {{baseUrl}}/api/ingredient/02485bee-a2d7-43ec-bc5f-c6d3d1528d3a
+Authorization: Bearer {{tokenDanDen}}
+
+###
+GET {{baseUrl}}/api/food
+Authorization: Bearer {{tokenDanDen}}
+
+
+###
+POST {{baseUrl}}/api/food
+Authorization: Bearer {{tokenDanDen}}
+Content-Type: application/json
+
+{
+    "IngredientId": "02485bee-a2d7-43ec-bc5f-c6d3d1528d3a",
+    "Quantity": 500,
+    "Location": "Cool",
+    "CustomNote": "Thịt bò mua ở siêu thị hôm qua"
+}
+
+
+###
+GET {{baseUrl}}/api/inventory
+Authorization: Bearer {{tokenDanDen}}
+
+###
+POST {{baseUrl}}/api/inventory
+Authorization: Bearer {{tokenDanDen}}
+Content-Type: application/json
+
+{
+    "Name": "Bánh tầm bì 2",
+    "Location": "Tủ lạnh",
+    "ExpiryDays": 2,
+    "CustomNote": "Được tặng, phải ăn"
+}
+
+###
+PATCH  {{baseUrl}}/api/inventory/remove/7eb82365-7e65-41a6-a708-862b0b5a6e38
+Authorization: Bearer {{tokenDanDen}}
+
+###
+GET {{baseUrl}}/api/inventory/remove
+Authorization: Bearer {{tokenDanDen}}
+
+###
+GET {{baseUrl}}/api/inventory/consume
+Authorization: Bearer {{tokenDanDen}}
+
+###
+PATCH {{baseUrl}}/api/inventory/consume/7eb82365-7e65-41a6-a708-862b0b5a6e38
+Authorization: Bearer {{tokenDanDen}}
