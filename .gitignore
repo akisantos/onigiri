@@ -53,5 +53,9 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 
+publish/
+bin/
+obj/
+*.user
 appsettings.json
-publish/*
+!appsettings.Development.json
